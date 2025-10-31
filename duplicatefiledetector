@@ -1,0 +1,26 @@
+Map<String, List<ContentDocument>> mapFiles = new Map<String, List<ContentDocument>>();
+List<ContentDocument> contentDocs = [SELECT Id, Title, FileExtension, ContentSize FROM ContentDocument];
+for(ContentDocument cd : contentDocs){
+    String key = cd.Title.contains('.') ? cd.Title.substringBeforeLast('.') : cd.Title;
+    if(!mapFiles.containsKey(key)){
+        mapFiles.put(key, new List<ContentDocument>());
+    }
+    mapFiles.get(key).add(cd);
+}
+
+List<ContentDocument> duplicates = new List<ContentDocument>();
+Long totalSize = 0;
+for(String key : mapFiles.keySet()){
+    if(mapFiles.get(key).size() > 1){
+        for(ContentDocument cd : mapFiles.get(key)){
+            duplicates.add(cd);
+            totalSize += cd.ContentSize;
+        }
+    }
+}
+
+System.debug('Duplicate files found: ' + duplicates.size());
+System.debug('Total size of duplicate files: ' + totalSize + ' bytes');
+for(ContentDocument cd : duplicates){
+    System.debug('File: ' + cd.Title + ', Size: ' + cd.ContentSize + ' bytes');
+}
